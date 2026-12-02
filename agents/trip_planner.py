@@ -30,8 +30,6 @@ SYSTEM_PROMPT = """
 # )
 
 def create_trip_planner_agent():
-    # prompt = langfuse_client.get_prompt("trip_planner/system_prompt", cache_ttl_seconds=30).compile(footer_year=date.today().year)
-
     return create_agent(
         name="trip_planner_agent",
         model="google_genai:gemini-3.5-flash-lite",
