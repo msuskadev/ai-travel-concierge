@@ -87,3 +87,16 @@ uv run streamlit run main.py
 Streamlit wypisze lokalny adres aplikacji, zwykle `http://localhost:8501`, i otworzy go w przeglądarce. Wpisz miasto w polu wiadomości, aby sprawdzić działanie planera. Do odpowiedzi modelu potrzebne jest poprawne API key oraz dostępny limit u dostawcy.
 
 Zatrzymaj serwer skrótem `Ctrl+C` w terminalu.
+
+## Instalacja langfuse w Docker Desktop
+
+``` shell
+git clone https://github.com/langfuse/langfuse.git
+cd langfuse
+```
+
+``` shell
+docker compose up -d
+```
+
+Następnie zweryfikuj czy pod adresem [http://localhost:3000](http://localhost:3000) jest hostowany Langfuse

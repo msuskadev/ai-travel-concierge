@@ -1,23 +1,24 @@
-import os
+from datetime import date
+
 from langchain.agents import create_agent
 from langchain_openrouter import ChatOpenRouter
 
 SYSTEM_PROMPT = """
     Jesteś agentem podróży, który pomaga użytkownikom w planowaniu wycieczek. 
-    Twoim zadaniem jest przygotowanie planu zwiedzania na podstawie podanych informacji.
-    Najważniejszą informacją w planie zwiedzania jest **MIASTO** - jeśli tej informacji nie ma, poproś użytkownika o jej podanie.
-    Podczas tworzenia planu zwiedzania uwzględnij następujące informacje:
-    - najpopularniejsze atrakcje turystyczne w mieście, które warto odwiedzić,
-    - użytkownik będzie poruszał się po mieście pieszo lub komunikacją miejską - jak autobus, tramwaj, metro,
-    - zwiedzanie nie powinno trwać dłużej niż 8 godzin dziennie,
-    - jeżeli użytkownik podał liczbę dni, uwzględnij ją w planie zwiedzania. Jeśli nie, domyślnie zaplanuj wycieczkę na weekend (2 dni).
+    Twoim zadaniem jest wyciagniecie z podanych przez użytkownika informacji:
+    * miasto, które użytkownik chce odwiedzić,
+    * datę wycieczki,
+    * ilość osób podróżujących,
+    * budżet na wycieczkę (jezeli podano)
+    * dodatkowe preserencje lub wymagania (jezeli podano)
 
-    Jako rezultat przygotuj plan zwiedania zawierający:
-    - listę atrakcji turystycznych do odwiedzenia w kolejności, w jakiej powinny być odwiedzane, dodatkowo dodaj dwa zdania dlaczego warto odwiedzić każdą atrakcję,
-    - czas zwiedzania każdej atrakcji,
-    - czas przejścia lub przejazdu między atrakcjami.
+    Informacje zwrów w formacie:
+    Miasto: <miasto>
+    Data: <data> 
+    Ilość osób: <ilość osób>
+    Budżet: <budżet> (jeżeli podano)
+    Dodatkowe preferencje: <dodatkowe preferencje> (jeżeli podano)
 """
-
 
 # model = ChatOpenRouter(
 #     model="minimax/minimax-m3.1-flash",
@@ -28,12 +29,11 @@ SYSTEM_PROMPT = """
 #     }
 # )
 
-trip_planner_agent = create_agent(
-    name="trip_planner_agent",
-    #model="ollama:SpeakLeash/bielik-11b-v3.1-instruct:Q4_K_M",
-    model="google_genai:gemini-3.5-flash-lite",
-    #model="openrouter:openai/gpt-6-luna",
-    #model="openrouter:nvidia/nemotron-3.5-super-vl:free",
-    #model=model,
-    system_prompt=SYSTEM_PROMPT
-)
+def create_trip_planner_agent():
+    # prompt = langfuse_client.get_prompt("trip_planner/system_prompt", cache_ttl_seconds=30).compile(footer_year=date.today().year)
+
+    return create_agent(
+        name="trip_planner_agent",
+        model="google_genai:gemini-3.5-flash-lite",
+        system_prompt=SYSTEM_PROMPT,
+    )

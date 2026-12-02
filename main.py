@@ -17,7 +17,7 @@ st.markdown(
 load_dotenv()
 # langfuse_handler = CallbackHandler()
 
-from agents.trip_planner import trip_planner_agent
+from agents.trip_planner import create_trip_planner_agent
 
 
 def text_from_content(content):
@@ -126,6 +126,7 @@ with main_col:
             st.session_state.latest_ttft_seconds = None
 
             try:
+                trip_planner_agent = create_trip_planner_agent()
                 for namespace, mode, data in trip_planner_agent.stream(
                     {"messages": st.session_state.conversation},
                     stream_mode=["messages", "values"],
