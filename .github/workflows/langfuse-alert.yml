@@ -13,12 +13,22 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           PAYLOAD: ${{ toJson(github.event.client_payload) }}
         run: |
-          echo "$PAYLOAD"   # log it once so you can see the real schema
-
-          TITLE=$(echo "$PAYLOAD" | jq -r '.message.title // "Langfuse alert"')
-          BODY=$(echo "$PAYLOAD" | jq -r '.message.body // "See Langfuse for details"')
-          LINK=$(echo "$PAYLOAD" | jq -r '.permalink // empty')
-
-          jq -n --arg t "$TITLE" --arg d "$BODY" --arg u "$LINK" \
-            '{embeds: [{title: $t, description: $d, url: $u, color: 15158332}]}' \
-          | curl -sS -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL"
+          # Accept either {payload: {...}} or the bare alert object
+          echo "$PAYLOAD" | jq '(.payload // .) as $p | {
+            embeds: [{
+              title: ($p.message.title // "Langfuse alert")[0:256],
+              description: ($p.message.body // "See Langfuse for details")[0:4000],
+              url: $p.permalink,
+              color: (
+                if $p.severity == "ALERT" then 15158332
+                elif $p.severity == "WARNING" then 15105570
+                else 9807270 end
+              ),
+              fields: [
+                {name: "Severity", value: ($p.severity // "n/a"), inline: true},
+                {name: "Window", value: ($p.window // "n/a"), inline: true},
+                {name: "Metric value", value: (($p.metricValue // "n/a") | tostring), inline: true}
+              ],
+              timestamp: $p.timestamp
+            }]
+          }' | curl -sS -f -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL"
