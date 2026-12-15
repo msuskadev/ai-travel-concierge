@@ -1,0 +1,24 @@
+name: Langfuse alert to Discord
+
+on:
+  repository_dispatch:
+    types: [langfuse-alert]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          PAYLOAD: ${{ toJson(github.event.client_payload) }}
+        run: |
+          echo "$PAYLOAD"   # log it once so you can see the real schema
+
+          TITLE=$(echo "$PAYLOAD" | jq -r '.message.title // "Langfuse alert"')
+          BODY=$(echo "$PAYLOAD" | jq -r '.message.body // "See Langfuse for details"')
+          LINK=$(echo "$PAYLOAD" | jq -r '.permalink // empty')
+
+          jq -n --arg t "$TITLE" --arg d "$BODY" --arg u "$LINK" \
+            '{embeds: [{title: $t, description: $d, url: $u, color: 15158332}]}' \
+          | curl -sS -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL"

@@ -1,7 +1,6 @@
-from langfuse import Langfuse
+from deepagents import FilesystemMiddleware
 from consts import BACKUP_MODEL, CACHE_TTL_SECONDS
-
-langfuse_client = Langfuse()
+from observability.langfuse_client import langfuse_client
 
 def get_city_insight_subagent() -> dict[str, str]:
     prompt = langfuse_client.get_prompt(
@@ -14,4 +13,5 @@ def get_city_insight_subagent() -> dict[str, str]:
         "description": f"Generuje krótką charakterystykę miasta",
         "system_prompt": prompt.compile(),
         "model": prompt.config.get("model", BACKUP_MODEL),
+        'middleware': [FilesystemMiddleware(tools=['read_file'])]
     }

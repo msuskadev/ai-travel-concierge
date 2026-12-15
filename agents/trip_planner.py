@@ -1,15 +1,14 @@
 from datetime import date
 
 from deepagents import create_deep_agent
-
-from langfuse import Langfuse
+from langfuse import observe, propagate_attributes
 
 from agents.city_insight import get_city_insight_subagent
 from agents.restaurants_finder import get_restaurants_finder_subagent
 from consts import BACKUP_MODEL, FALLBACK_PROMPT, CACHE_TTL_SECONDS
 from tools.get_exchange_rate import get_exchange_rate
-
-langfuse_client = Langfuse()
+from deepagents.middleware.filesystem import FilesystemMiddleware
+from observability.langfuse_client import langfuse_client, langfuse_handler
 
 def create_trip_planner_agent():
     prompt = langfuse_client.get_prompt("travel_planner/system_prompt", 
@@ -24,5 +23,21 @@ def create_trip_planner_agent():
         model=model,
         system_prompt=prompt.compile(footer_year=date.today().year),
         subagents=[get_city_insight_subagent(), get_restaurants_finder_subagent()],
-        tools=[get_exchange_rate],    
+        middleware=[FilesystemMiddleware(tools=['read_file'])],
+        tools=[get_exchange_rate]
     )
+
+@observe()
+def stream_trip_planner(messages,):
+    """Stream planner events for a conversation."""
+
+    with propagate_attributes(
+        tags=["v.1.0.0"]
+    ):
+        return create_trip_planner_agent().stream(
+            {"messages": messages},
+            stream_mode=["messages", "values"],
+            subgraphs=True,
+            version="v1",
+            config={"callbacks": [langfuse_handler]},
+        )
