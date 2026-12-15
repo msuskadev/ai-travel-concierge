@@ -1,11 +1,26 @@
-# Observability i monitoring aplikacji LLM
+# Observability i monitoring aplikacji LLM - WORKSHOP
 
-TODO: 
-* Export Promptow
-* clone
-* podmiana zmiennych srodowiskowych
-* podmiana modelu
-* Wlaczenie observability (komentarz trzech zmiennych)
+## Włączenie Observability w Langfuse
+
+1. Idź do sekcji Tracing
+2. Kliknij przycisk **Create new API Key**
+3. Skopiuj zmienne środowiskowe do pliku .env:
+
+``` bash
+LANGFUSE_SECRET_KEY="sk-lf-dc2c••••••••••••••••••••4068"
+LANGFUSE_PUBLIC_KEY="pk-lf-9977••••••••••••••••••••406844"
+LANGFUSE_BASE_URL="http://localhost:3000"
+```
+4. Idź do pliku *observability/langfuse_client.py* odkomentuj sekcję oznaczoną jako KROK 1
+5. Przejdź do pliku **agents/trip_planner.py** odkomentuj sekcję oznaczoną jako KROK 1
+6. Uruchom aplikacje:
+
+``` bash
+streamlit run main.py
+```
+
+7. Po wpisaniu dowolnego promptu w sekcji traces powinien pojawić się pierwszy trace
+
 
 1. Analiza działania Agenta
 
@@ -127,7 +142,9 @@ i w metodzie:
 
 11. Custom dashboard
 
-12. 
+12. alerts
+
+13. custom finder
 
 ###############
 ## features:

@@ -15,5 +15,5 @@ def get_restaurants_finder_subagent() -> dict[str, str]:
         "system_prompt": prompt.compile(),
         "model": prompt.config.get("model", BACKUP_MODEL),
         "tools": [find_restaurants],
-        'middleware': [FilesystemMiddleware(tools=['read_file'])]
+        # 'middleware': [FilesystemMiddleware(tools=['read_file'])]
     }

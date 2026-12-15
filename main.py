@@ -2,7 +2,6 @@ import time
 
 import streamlit as st
 from dotenv import load_dotenv
-from langfuse.langchain import CallbackHandler
 
 st.set_page_config(page_title="Trip Planner", page_icon="✈️", layout="wide")
 st.markdown(
@@ -15,7 +14,6 @@ st.markdown(
 )
 
 load_dotenv()
-# langfuse_handler = CallbackHandler()
 
 from agents.trip_planner import stream_trip_planner
 

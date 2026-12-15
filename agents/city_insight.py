@@ -13,5 +13,5 @@ def get_city_insight_subagent() -> dict[str, str]:
         "description": f"Generuje krótką charakterystykę miasta",
         "system_prompt": prompt.compile(),
         "model": prompt.config.get("model", BACKUP_MODEL),
-        'middleware': [FilesystemMiddleware(tools=['read_file'])]
+        # 'middleware': [FilesystemMiddleware(tools=['read_file'])]
     }

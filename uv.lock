@@ -24,6 +24,7 @@ dependencies = [
     { name = "langchain-openai" },
     { name = "langchain-openrouter" },
     { name = "langfuse" },
+    { name = "requests" },
     { name = "streamlit" },
 ]
 
@@ -38,6 +39,7 @@ requires-dist = [
     { name = "langchain-openai", specifier = ">=1.6.7" },
     { name = "langchain-openrouter", specifier = ">=0.2.9" },
     { name = "langfuse", specifier = ">=4.17.0" },
+    { name = "requests", specifier = ">=2.32.0" },
     { name = "streamlit", specifier = ">=1.65.0" },
 ]
 

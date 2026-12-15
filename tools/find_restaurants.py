@@ -9,7 +9,7 @@ _RESTAURANTS_FILE = Path(__file__).resolve().parents[1] / "db" / "restaurants" /
 
 
 @tool
-@observe()
+#@observe(as_type="retriever", name="find_restaurants")
 def find_restaurants(
     city: str, price_range: float, cuisine: str | None = None
 ) -> list[dict[str, str | float | int]]:
@@ -41,12 +41,12 @@ def find_restaurants(
         )
     ]
 
-    if len(matches) == 0:
-        langfuse_client = get_client()
-        langfuse_client.update_current_span(
-            level="WARNING",
-            name="find_restaurants_no_results",
-            status_message=f"No restaurants found for city={city}, price_range={price_range}, cuisine={cuisine}"
-        )
+    # if len(matches) == 0:
+    #     langfuse_client = get_client()
+    #     langfuse_client.update_current_span(
+    #         level="WARNING",
+    #         name="find_restaurants_no_results",
+    #         status_message=f"No restaurants found for city={city}, price_range={price_range}, cuisine={cuisine}"
+    #     )
 
     return sorted(random.sample(matches, min(5, len(matches))), key=lambda item: item["google_rating"], reverse=True)
