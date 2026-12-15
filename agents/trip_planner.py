@@ -7,7 +7,13 @@ from agents.city_insight import get_city_insight_subagent
 from agents.restaurants_finder import get_restaurants_finder_subagent
 from consts import BACKUP_MODEL, FALLBACK_PROMPT, CACHE_TTL_SECONDS
 from tools.get_exchange_rate import get_exchange_rate
-from observability.langfuse_client import langfuse_client #, langfuse_handler
+from observability.langfuse_client import langfuse_client
+
+# KROK 1 - Włączenie Observability w Langfuse
+# from observability.langfuse_client import langfuse_handler
+
+
+
 # Usuwanie nadmiarowych tooli wysyłanych do modelu, które nie są potrzebne w tym kontekście
 # from deepagents.middleware.filesystem import FilesystemMiddleware
 
