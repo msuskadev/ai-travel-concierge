@@ -3,13 +3,11 @@ import random
 from pathlib import Path
 
 from langchain.tools import tool
-from langfuse import get_client, observe
+from langfuse import get_client
 
 _RESTAURANTS_FILE = Path(__file__).resolve().parents[1] / "db" / "restaurants" / "restaurants.csv"
 
-
 @tool
-#@observe(as_type="retriever", name="find_restaurants")
 def find_restaurants(
     city: str, price_range: float, cuisine: str | None = None
 ) -> list[dict[str, str | float | int]]:

@@ -1,6 +1,6 @@
 # Observability i monitoring aplikacji LLM - WORKSHOP
 
-## Włączenie Observability w Langfuse
+## KROK 1 - Włączenie Observability w Langfuse
 
 1. Idź do sekcji Tracing
 2. Kliknij przycisk **Create new API Key**
@@ -21,17 +21,23 @@ streamlit run main.py
 
 7. Po wpisaniu dowolnego promptu w sekcji traces powinien pojawić się pierwszy trace
 
+```
+Zaplanuj mi Sylwester i Nowy Rok w Nowym Jorku, singiel, budzet 500 $ dziennie
+```
 
-1. Analiza działania Agenta
+## KROK 2 - Ograniczenie ilości tooli modelu
 
-Przykładowy prompt:
-> zaplanuj mi wycieczkę do Londynu, na 5 dni, od 26.grudnia, Rodzina 2+2, dzienny budżet 150 GBP dziennie
+1. Otwórz Observation typu Generation, np. ChatGoogleGenerativeAI
 
-- oczekiwanie: tool exchange_rate nie bedzie wywołany
-- Plan przygotowany poprawnie
-- restauracje znalezione i posortowane wg ilosci gwiazdek
+2. Rozwiń sekcję Tools
 
-Widzimy, ze modele maja włączone następujące toole:
+3. Po prawej stronie są zakładki "Called / Not Called"
+
+4. Kliknij na **Not called**
+
+5. Powinna pojawić się lista następujących tooli:
+
+``` bash
 1.ls
 2.read_file
 3.write_file
@@ -41,35 +47,50 @@ Widzimy, ze modele maja włączone następujące toole:
 7.grep
 8.task
 9.get_exchange_rate
+```
 
-mozemy je wyłączyć w kazdym agencie poprzez:
+6. Żeby oszczędzić ilość tokenów (kazdy tool ma swój opis), mozemy je wyłączyc
+
+7. W kazdym agencie importujemy klasę:
 
 ``` python
-from deepagents.middleware.filesystem import FilesystemMiddleware
+from deepagents import FilesystemMiddleware
+```
+8. Następnie dodajemy middleware:
 
+``` python
 agent = create_deep_agent(
     ...,
     middleware=[FilesystemMiddleware(tools=['read_file'])],
 )
 ```
 
-UWAGA: READ_FILE jest obowiązkowe
-
-
-2. Środowiska:
-
-* Do pliku .env dodaj następującą zmienną środowiskową:
+9. Ponownie uruchamiamy aplikację z tym samym promptem co wcześniej - pozwoli to na porównanie ilości zuzytych tokenow
 
 ```
-LANGFUSE_TRACING_ENVIRONMENT=NAZWA_SRODOWISKA
+Zaplanuj mi Sylwester i Nowy Rok w Nowym Jorku, singiel, budzet 500 $ dziennie
 ```
 
-* Uruchom ponownie aplikacje, wywołaj prompt, np:
+10. Nowy trace i Generation powinny mieć tylko niezbędne toole, ilość tokenów zmniejszona
 
-> nowy jork, okres swiat bozego narodzenia, singiel, 100 USD dziennie
+## KROK 3 - Środowiska
 
-* Sprawdz w wyszukiwarce zapytanie:
-> environment:staging name:=trip_planner_agent 
+1. Do pliku .env dodaj następującą zmienną środowiskową:
+
+``` bash
+LANGFUSE_TRACING_ENVIRONMENT=NAZWA_SRODOWISKA 
+# gdzie NAZWA_SRODOWISKA to np. staging
+```
+2. Uruchom ponownie aplikacje, wywołaj prompt, np:
+
+```
+Wrocław, Majówka 2027, rodzina 2+2, 100 PLN na osobę dziennie
+```
+
+4. Sprawdz w wyszukiwarce zapytanie:
+```
+environment:staging name:=trip_planner_agent 
+```
 
 Środowiska pozwalają rozróznic srodowisko na ktorym dany prompt byl wykonany, dodatkowo pozbierac datasety wg srodowisk
 
@@ -77,27 +98,66 @@ LANGFUSE_TRACING_ENVIRONMENT=NAZWA_SRODOWISKA
 * nie moga zaczynać się od langfuse i musza zawierac tylko male litery, numery, myslniki i podlreslenia
 * Zapisanie np. PRODUCTION zostane zamienione na production
 
-3. Tagi
+## KROK 4 - Tagi
 
-* metode oznaczyc atrybutem: @observe()
-i potem:
+1. Importujemy następujące klasy:
+
+``` python
+from langfuse import observe, propagate_attributes
 ```
+
+2. Metodę, którą chcemy otagować, oznaczamy atrybutem:
+
+``` python
+@observe()
+```
+
+3. I w miejscu, które chcemy, zeby w logach miało tag dodajemt ponizsze linjki kodu:
+``` python
     with propagate_attributes(
         tags=["v.1.0.0"]
     ):
       ...
 ```
+4. Uruchamiamy aplikację i wykonujemy prompt
+5. Sprawdzamy w aplikacji czy logi są odpowiednio otagowane i czy mozna wyszukać po tagu
+```
+traceTags:v.1.0.0 
+```
 
-* tagi wyszukujemy: traceTags: v.1.0.0
+## KROK 5 - Dodatkowe, własne obserwacje w Langfuse
+1. Idź do pliku **tools/get_exchange_rate.py**
 
+2. Zaimportuj klasę
+``` python
+from langfuse import observe
+```
 
-4. Komentarze:
+3. Oznacz metodę **_get_rates(base_currency: str) -> dict[str, float]**
 
-* do kadego elementu mozemy dodac komentarze
-i potem wyszukiwac je poprzez:
+```
+@observe(as_type="retriever", name="Calling Open ER API for exchange rates")
+```
 
+4. Uruchom ponownie aplikacje i wykonaj prompt, który wywoła narzędzie exchange_rates
+
+```
+Zaplanuj mi weekend w Tokio, dla dwóch osób, budzet to 150 EUR dziennie na osobe
+```
+
+5. W Trace wyszukaj wywołanie metody _get_rates...
+
+## KROK 6 - Komentarze
+
+1. Do kadego elementu mozemy dodac komentarze i potem wyszukiwac je poprzez:
+
+```
 commentContent:*@owner* 
 albo hasCommentContent
+```
+
+
+###################################
 
 5. Log levels
 

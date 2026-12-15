@@ -11,7 +11,7 @@ from langfuse import Langfuse
 langfuse_client = Langfuse()
 
 # KROK 1 - Włączenie Observability w Langfuse
-# from langfuse.langchain import CallbackHandler
-# langfuse_client = Langfuse()
-# langfuse_handler = CallbackHandler()
+from langfuse.langchain import CallbackHandler
+langfuse_client = Langfuse()
+langfuse_handler = CallbackHandler()
 # KROK 1 - KONIEC

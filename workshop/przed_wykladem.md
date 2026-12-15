@@ -54,15 +54,16 @@ Po poprawnym zaimportowaniu powinny pojawić się cztery foldery:
 
 W każdym folderze znajduje się prompt systemowy wykorzystywany przez odpowiedniego agenta.
 
-> **Ważne – konfiguracja modeli**
->
-> Wszystkie zaimportowane prompty mają domyślnie przypisany model `google_genai:gemini-3.5-flash-lite`.
->
-> Jeżeli chcesz skorzystać z innego modelu, możesz zmienić jego konfigurację:
-> - bezpośrednio w Langfuse, edytując odpowiedni prompt i jego sekcję **Config**;
-> - przed importem, modyfikując konfigurację modelu w pliku `PROMPTS_TO_IMPORT.json`.
->
-> Jeżeli zmieniasz konfigurację w pliku JSON, zaimportuj prompty ponownie.
+**Ważne – konfiguracja modeli**
+```
+Wszystkie zaimportowane prompty mają domyślnie przypisany model `google_genai:gemini-3.5-flash-lite`.
+
+Jeżeli chcesz skorzystać z innego modelu, możesz zmienić jego konfigurację:
+  - bezpośrednio w Langfuse, edytując odpowiedni prompt i jego sekcję **Config**;
+  - przed importem, modyfikując konfigurację modelu w pliku `PROMPTS_TO_IMPORT.json`.
+
+Jeżeli zmieniasz konfigurację w pliku JSON, zaimportuj prompty ponownie.
+```
 
 ## 5. Oznaczenie wersji produkcyjnych
 
@@ -102,7 +103,9 @@ Przetestuj działanie aplikacji, korzystając z dowolnego zapytania dotyczącego
 
 **Przykładowe zapytanie:**
 
-> Zaplanuj mi weekend w Gdańsku. Jadę z dziewczyną, budżet na osobę to 200 zł dziennie.
+```
+Zaplanuj mi weekend w Gdańsku. Jadę z dziewczyną, budżet na osobę to 200 zł dziennie.
+```
 
 **Oczekiwany rezultat:**
 

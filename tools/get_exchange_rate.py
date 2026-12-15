@@ -8,11 +8,18 @@ import requests
 from models.exchange_rate import ExchangeRateResult
 from langchain.tools import tool
 
+# KROK 5 - Dodatkowe, własne obserwacje w Langfuse
+from langfuse import observe
+# KROK 5 - KONIEC
+
 _CACHE_TTL_SECONDS = 24 * 60 * 60
 _DATA_DIR = Path(__file__).resolve().parents[1] / "db" / "exchange_rates"
 _API_URL = "https://open.er-api.com/v6/latest"
 _CURRENCY_CODE = re.compile(r"^[A-Z]{3}$")
 
+# KROK 5 - Dodatkowe, własne obserwacje w Langfuse
+@observe(as_type="retriever", name="Calling Open ER API for exchange rates")
+# KROK 5 - KONIEC
 def _get_rates(base_currency: str) -> dict[str, float]:
     """Return rates for a base currency, using a 24-hour file cache."""
     _DATA_DIR.mkdir(parents=True, exist_ok=True)
