@@ -1,5 +1,5 @@
 # KROK 2 - Ograniczenie ilości tooli modelu
-from deepagents import FilesystemMiddleware
+# from deepagents import FilesystemMiddleware
 # KROK 2 - KONIEC
 from consts import BACKUP_MODEL, CACHE_TTL_SECONDS
 from observability.langfuse_client import langfuse_client
@@ -18,6 +18,6 @@ def get_restaurants_finder_subagent() -> dict[str, str]:
         "model": prompt.config.get("model", BACKUP_MODEL),
         "tools": [find_restaurants],
         # KROK 2 - Ograniczenie ilości tooli modelu
-        "middleware": [FilesystemMiddleware(tools=['read_file'])]
+        # "middleware": [FilesystemMiddleware(tools=['read_file'])]
         # KROK 2 - KONIEC
     }

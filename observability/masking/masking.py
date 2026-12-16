@@ -1,7 +1,6 @@
 import re
 from typing import Optional
 
-from langfuse import Langfuse
 from langfuse.types import (
     MaskOtelSpansParams,
     MaskOtelSpansResult,
@@ -21,7 +20,7 @@ def mask_otel_spans(
         replacements = {}
 
         for key, value in span.attributes.items():
-            if isinstance(value, str):
+            if isinstance(value, str):                
                 masked_value = email_pattern.sub("[ZAMASKOWANY EMAIL]", value)
                 masked_value = credit_card_pattern.sub("[ZAMASKOWANY NUMER KARTY KREDYTOWEJ]", masked_value)
                 masked_value = phone_pattern.sub("[ZAMASKOWANY NUMER TELEFONU]", masked_value)

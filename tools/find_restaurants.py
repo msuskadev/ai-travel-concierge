@@ -4,6 +4,9 @@ from pathlib import Path
 
 from langchain.tools import tool
 from langfuse import get_client
+#KROK 7 - Poziomy logowania w Langfuse
+# from observability.langfuse_client import langfuse_client
+#KROK 7 - KONIEC
 
 _RESTAURANTS_FILE = Path(__file__).resolve().parents[1] / "db" / "restaurants" / "restaurants.csv"
 
@@ -39,12 +42,13 @@ def find_restaurants(
         )
     ]
 
+    # KROK 7 - Poziomy logowania w Langfuse
     # if len(matches) == 0:
-    #     langfuse_client = get_client()
     #     langfuse_client.update_current_span(
     #         level="WARNING",
     #         name="find_restaurants_no_results",
-    #         status_message=f"No restaurants found for city={city}, price_range={price_range}, cuisine={cuisine}"
+    #         status_message=f"Nie znaleziono restauracji dla miasta={city}, limit_ceny={price_range}, kuchnia={cuisine}"
     #     )
+    # KROK 7 - KONIEC
 
     return sorted(random.sample(matches, min(5, len(matches))), key=lambda item: item["google_rating"], reverse=True)

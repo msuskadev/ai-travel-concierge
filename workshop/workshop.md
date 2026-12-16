@@ -156,75 +156,70 @@ commentContent:*@owner*
 albo hasCommentContent
 ```
 
+## KROK 7 - poziomy logowania
 
-###################################
-
-5. Log levels
-
-``` python
-if len(matches) == 0:
-        langfuse_client = get_client()
-        langfuse_client.update_current_span(
-            level="WARNING",
-            name="find_restaurants_no_results",
-            status_message=f"No restaurants found for city={city}, price_range={price_range}, cuisine={cuisine}"
-        )
+1. Idz do pliku **tools/find_restaurants.py**
+2. Odkomentuj kod 
+3. Uruchom uzywajac np. ponizszego promptu:
+```
+Zaplanuj mi romantyczny weekend w Dzierzoniowie, dwie osoby, budzet 70 zł 
 ```
 
-6. Search bar and full search text
+## KROK 8 - maskownaie danych
 
-7. Masking 
+1. Idz do pliku **observability/langfuse_client.py**
+2. Odkomentuj kod oznaczony **KROK 8**, zakomentuj wszystkie pozostale inicjalizacje langfuse
+3. Uruchom uzywajac np. ponizszego prompty
+```
+przygotuj mi plan zwiedzania Gdańska, 13-15 stycznia, rodzina 2+2, plan wyslij mi na adres email tomek@gmail.com, smsem na numer telefonu 508 134 552, ewentualne rezerwacje zaplac moja karta 4566 0000 2234 8453, budzet 200 PLN na osobe
+```
 
-Kod w masking.py
-
-> przygotuj mi plan zwiedzania WArszawy, 13-18 stycznia, rodzina 2+2, plan wyslij mi na adres email tomek@gmail.com, smsem na numer telefonu 508 134 552, ewentualne reserwacje zaplac moja karta 4566 0000 2234 8453
-
-8. Data retention
-Project settings ()na poziomie projektu) -> data retention
-w self hosted 
+## KROK 9 - Retencja danych
+1. Idz do pliku .env
+2. Odkomentuj linkjke oznaczona **KROK 9**
+3. 
+``` python
 LANGFUSE_INIT_PROJECT_RETENTION=3 # minimalna wartosc
-self hosted tylko dla Enterprise Edition
-cloud od PRO
-
-9. Sampling
-LANGFUSE_SAMPLE_RATE=0.5 # 50% logow 
-
-10. Link to prompts
-@observe(as_type="generation", name="initialize_trip_planner_agent")
-...
-i w metodzie:
-``` python
- langfuse_client.update_current_generation(
-            prompt=prompt,
-            model=model,
-        )
+# self hosted tylko dla Enterprise Edition
+# cloud od PRO
 ```
 
-11. Custom dashboard
+## KROK 10 - Sampling
 
-12. alerts
+1. Idz do pliku .env
+2. Odkomentuj linkjke oznaczona **KROK 10**
+3. 
+``` python
+LANGFUSE_SAMPLE_RATE=0.5  # 50% logow 
+```
 
-13. custom finder
+## KROK 11 - Powiazanie promptow z trace
+1. Zakomentuj linjke z kroku 10, zeby logowane byly wszystkie traces
+2. Idz do pliku **agents/trip_planner.py**
+3. Odkomentuj kod oznaczony **KROK 11**
+4. Uruchom ponownie aplikacje
+5. Wpisz prompt, np. 
 
-###############
-## features:
+```
+Weekend w Monachium, dwie osoby, budzet 200 EUR dziennie
+```
+6. Powinien sie pojawic nowy trace, a w nim observacja: initialize_trip_planner_agent
+7. Obserwacja zawiera dodatkowa informacje o prompcie i jego wersji
+8. Wyszukaj prompt w quick searchu: 
+```
+promptName:...
+```
 
+## KROK 12 - Customowy dashboard
+1. Idz w langfuse do sekcji Dashboard
+2. Kliknij przycisk New dashboard
+3. Nadaj nazwe i następnie kliknij przycisk Add widget
+4. Itd.
 
+## KROK 13 - Wykresy
+1. Otwórz sekcję Tracing
+2. Zmian widok z Table to Charts
+3. Wybierz typ wykresu, metryke (np. latency), typ agregacji
 
-* topics:
-https://langfuse.com/docs/observability/features/topics
-Maybe to show?
-
-* alerts - notify via discord
-
-
-
-
-
-
-
-* custom dashboard
-
-
-
-* charts - p95, p99 its
+# KROK 14 - Alerty (Dla zaawansowanych)
+Szczególowa instrukcja znajduje się w pliku - alerty.md
